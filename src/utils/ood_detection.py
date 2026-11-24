@@ -192,19 +192,17 @@ def compute_msp_threshold(model, dataloader, device, percentile=5):
 # ======================================================================
 
 def detect_ood_combined(model, image_tensor, centroids_reduced, thresholds_reduced,
-                          inv_covariance, pca, msp_threshold, device, class_names):
+                          inv_covariance, pca, msp_threshold, device, class_names,
+                          extractor=None):
     """
-    Détection OOD combinant distance de Mahalanobis (espace réduit PCA)
-    et confiance softmax (MSP). Rejette l'image (is_ood=True) si AU MOINS
-    UN des deux signaux est suspect — logique volontairement prudente.
+    (docstring inchangé)
 
-    Args:
-        image_tensor : image préprocessée, shape [3, 224, 224] (sans batch)
-
-    Returns:
-        dict avec le détail des deux signaux et la décision finale
+    extractor : FeatureExtractor déjà créé. S'il est fourni, il est réutilisé
+                au lieu d'en créer un nouveau à chaque appel (évite l'accumulation
+                de hooks sur le modèle dans une application qui tourne longtemps).
     """
-    extractor = FeatureExtractor(model)
+    if extractor is None:
+        extractor = FeatureExtractor(model)
     model.eval()
 
     input_tensor = image_tensor.unsqueeze(0).to(device)

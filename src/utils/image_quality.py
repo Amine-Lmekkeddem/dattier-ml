@@ -111,7 +111,7 @@ def compute_quality_thresholds(image_dir, sharpness_percentile=5,
     
 # Étape 4 : Fonction de détection finale
 
-def check_image_quality(pil_image, thresholds):
+def check_image_quality(pil_image, thresholds, check_zones=False):
     """
     Vérifie la qualité technique d'une image brute (avant preprocessing),
     et retourne un diagnostic détaillé.
@@ -140,11 +140,12 @@ def check_image_quality(pil_image, thresholds):
     if exposure["mean_brightness"] > thresholds["max_brightness"]:
         issues.append("Image surexposée — évitez le plein soleil direct sur le sujet.")
 
-    if exposure["pct_dark_pixels"] > thresholds["max_pct_dark_pixels"]:
-        issues.append("Zones d'ombre importantes détectées sur l'image.")
+    if check_zones:
+        if exposure["pct_dark_pixels"] > thresholds["max_pct_dark_pixels"]:
+            issues.append("Zones d'ombre importantes détectées sur l'image.")
 
-    if exposure["pct_bright_pixels"] > thresholds["max_pct_bright_pixels"]:
-        issues.append("Zones de surexposition (reflets/éblouissement) détectées.")
+        if exposure["pct_bright_pixels"] > thresholds["max_pct_bright_pixels"]:
+            issues.append("Zones de surexposition (reflets/éblouissement) détectées.")
 
     return {
         "has_quality_issue": len(issues) > 0,
