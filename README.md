@@ -120,9 +120,7 @@ Le pipeline de préparation (déduplication par hash perceptuel et Union-Find av
 ├── scripts/             export du bundle, mesures et diagnostics
 ├── notebooks/           préparation des données, EDA, tests de chaque brique
 ├── reports/             figures des résultats
-├── docs/
-├── requirements.txt
-└── config.yaml
+└── requirements.txt
 ```
 
 ## Limites connues
