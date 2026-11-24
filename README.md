@@ -4,8 +4,8 @@ Classification de maladies et carences du palmier dattier à partir d'une photo,
 
 > Ce dépôt est la **Phase 1** d'un ensemble de trois projets liés :
 > 1. **Phase 1 (ce dépôt)** : préparation des données, modèle, pipeline d'inférence, bundle versionné
-> 2. Phase 2 — plateforme applicative (React, rôles agent / admin / expert, statistiques) : _[lien à ajouter]_
-> 3. Phase 3 — portail public et espace d'administration pour collecter de nouvelles données : _[lien à ajouter]_
+> 2. Phase 2 — plateforme applicative (React, rôles agent / admin / expert, statistiques) 
+> 3. Phase 3 — portail public et espace d'administration pour collecter de nouvelles données 
 >
 > Le lien entre les phases passe par le **bundle du modèle** (voir la section « Modèle »), qui n'est pas publié dans ce dépôt.
 
