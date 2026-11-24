@@ -1,0 +1,32 @@
+# Données (trop lourdes, documentées dans le README)
+data/raw/
+data/processed/
+data/splits/
+data/duplicates/
+
+# Artefacts de modèle (publiés via GitHub Releases)
+models/*.pt
+models/*.pkl
+models/*.json
+!models/manifest.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Environnement et OS
+.env
+.DS_Store
+Thumbs.db
+
+# Rapports générés lourds
+data/reports/*.pkl
+
+# Rapports intermédiaires du pipeline de données (chemins locaux, régénérables)
+data/reports/duplicates_report.csv
+data/reports/move_log_*.csv
+data/reports/rename_plan_*.csv
+data/reports/split_plan_*.csv

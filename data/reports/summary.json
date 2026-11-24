@@ -1,0 +1,14 @@
+{
+    "total_clusters": 2579,
+    "duplicate_clusters": 506,
+    "single_clusters": 2073,
+    "mixed_class_clusters": 0,
+    "images_keep": 2563,
+    "images_move": 494,
+    "images_review": 32,
+    "total_images": 3089,
+    "total_rows": 3089,
+    "keep_percentage": 82.97,
+    "move_percentage": 15.99,
+    "review_percentage": 1.04
+}
