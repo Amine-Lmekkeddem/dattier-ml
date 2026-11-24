@@ -7,7 +7,7 @@ Classification de maladies et carences du palmier dattier à partir d'une photo,
 > 2. Phase 2 — plateforme applicative (React, rôles agent / admin / expert, statistiques) : _[lien à ajouter]_
 > 3. Phase 3 — portail public et espace d'administration pour collecter de nouvelles données : _[lien à ajouter]_
 >
-> Le lien entre les phases passe par le **bundle du modèle**, publié dans les [Releases](../../releases) (voir plus bas).
+> Le lien entre les phases passe par le **bundle du modèle** (voir la section « Modèle »), qui n'est pas publié dans ce dépôt.
 
 ## Résultats
 
@@ -72,22 +72,11 @@ source venv/bin/activate       # Linux / macOS
 pip install -r requirements.txt
 ```
 
-## Récupérer le modèle
+## Modèle
 
-Le modèle n'est pas dans l'historique git. Télécharge l'archive `dattier-model-vX.Y.Z.zip` depuis la page [Releases](../../releases) et décompresse-la dans `models/` :
+Les poids entraînés et les images ne sont **pas publiés** : le modèle se reproduit avec `src/training/train.py` sur ses propres données (voir « Données »). L'application Streamlit et `src/inference/pipeline.py` nécessitent un modèle entraîné dans `models/`.
 
-```
-models/
-├── best_model.pt
-├── ood_reference.pt
-├── quality_thresholds.pkl
-├── temperature.json
-└── manifest.json
-```
-
-`manifest.json` décrit le bundle : version, commit du code, **liste des classes dans l'ordre des sorties du modèle**, prétraitement attendu, métriques et empreintes SHA-256 de chaque fichier. Tout projet qui consomme le modèle doit lire l'ordre des classes dans ce fichier, jamais le recopier.
-
-Pour générer un bundle après un réentraînement : `python scripts/export_bundle.py --version X.Y.Z`.
+`python scripts/export_bundle.py --version X.Y.Z` assemble un bundle (poids, références OOD, seuils de qualité, température et `manifest.json`) pour un usage entre projets. Le manifest décrit la version, le commit du code, la **liste des classes dans l'ordre des sorties du modèle**, le prétraitement attendu, les métriques et les empreintes SHA-256 de chaque fichier. Tout projet qui consomme le modèle doit lire l'ordre des classes dans ce fichier, jamais le recopier.
 
 > `quality_thresholds.pkl` est un fichier pickle : n'ouvre que des bundles dont les empreintes SHA-256 correspondent au manifest.
 
