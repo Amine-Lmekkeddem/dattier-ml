@@ -4,11 +4,11 @@ data/processed/
 data/splits/
 data/duplicates/
 
-# Artefacts de modèle (publiés via GitHub Releases)
+# Artefacts de modèle (publiés via GitHub Releases, bundle dans dist/)
 models/*.pt
 models/*.pkl
 models/*.json
-!models/manifest.json
+dist/ 
 
 # Python
 __pycache__/
