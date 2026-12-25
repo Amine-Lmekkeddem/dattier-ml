@@ -1,135 +1,321 @@
-# 🌴 Dattier Disease Detection — Phase 1 : modèle et pipeline d'inférence
+# 🌴 Dattier Disease Detection
+### Phase 1 — Modèle d'intelligence artificielle et pipeline d'inférence
 
-Classification de maladies et carences du palmier dattier à partir d'une photo, avec un ResNet18 en transfer learning, un pipeline de fiabilisation (qualité d'image, détection des images hors-sujet, calibration de la confiance) et une interprétabilité par Grad-CAM. Projet réalisé dans le cadre d'un stage.
+**Système intelligent de classification des maladies et carences du palmier dattier à partir d'images.**
 
-> Ce dépôt est la **Phase 1** d'un ensemble de trois projets liés :
-> 1. **Phase 1 (ce dépôt)** : préparation des données, modèle, pipeline d'inférence, bundle versionné
-> 2. Phase 2 — plateforme applicative (React, rôles agent / admin / expert, statistiques) 
-> 3. Phase 3 — portail public et espace d'administration pour collecter de nouvelles données 
->
-> Le lien entre les phases passe par le **bundle du modèle** (voir la section « Modèle »), qui n'est pas publié dans ce dépôt.
+Cette première phase porte sur la conception, l'entraînement et l'évaluation d'un modèle de Deep Learning basé sur **ResNet18 et Transfer Learning**.
 
-## Résultats
+Le système intègre également un pipeline de fiabilisation des prédictions comprenant le contrôle de la qualité des images, la détection des images hors sujet, la calibration des probabilités et l'interprétabilité avec Grad-CAM.
 
-Jeu de données : 2579 images, 9 classes, split stratifié 70 / 15 / 15 (1805 / 387 / 387).
+---
 
-| Mesure (test set, 387 images) | Valeur |
-|---|---|
-| Accuracy | **95,09 %** |
-| F1 macro | 0,923 |
-| Classe la plus faible | `leaf_spots`, recall 0,636 (11 images de test) |
+## 🌍 Architecture globale du projet
 
-**Pipeline complet** (qualité → hors-sujet → classification), même jeu de test :
+Ce travail s'inscrit dans un projet composé de trois phases complémentaires :
 
-| | Images | Part |
+| Phase | Projet | Objectif |
 |---|---|---|
-| Acceptées et classifiées | 318 | 82,2 % |
-| Rejetées par le contrôle de qualité | 34 | 8,8 % |
-| Rejetées comme hors-sujet | 35 | 9,0 % |
+| **Phase 1** | Dattier Disease Detection | Développement du modèle IA et du pipeline d'inférence. |
+| **Phase 2** | Plateforme de gestion | Application métier pour les agents, administrateurs et experts. |
+| **Phase 3** | PalmierScan | Portail public de diagnostic et plateforme d'apprentissage continu. |
 
-La précision sur les 318 images acceptées est de 98,1 % (312/318). Ce chiffre n'est pas comparable à l'accuracy de 95,09 % : il porte sur un sous-ensemble filtré. La formulation exacte est que le système répond sur 82,2 % des images, avec 98,1 % de précision sur ses réponses.
+### 🔗 Découvrir les trois phases
+
+- 🧠 **Phase 1 — Modèle IA :** ce dépôt.
+- 🖥️ **Phase 2 — Application métier :** [Consulter le dépôt GitHub](https://github.com/Amine-Lmekkeddem/dattier-app-v2.git).
+- 🌴 **Phase 3 — PalmierScan :** [Consulter le dépôt GitHub](https://github.com/Amine-Lmekkeddem/dattier-platform.git).
+
+Le lien technique entre les phases repose notamment sur un **bundle versionné du modèle IA**, contenant les poids, les références de détection hors sujet, les seuils de qualité, la température de calibration et un manifeste décrivant le modèle.
+
+---
+
+## 🎯 Objectif
+
+Développer un système capable de reconnaître neuf catégories de maladies, carences et états sanitaires du palmier dattier à partir d'une photographie.
+
+Le modèle doit non seulement produire une prédiction, mais aussi évaluer la fiabilité de l'image et de sa classification.
+
+## 📊 Résultats expérimentaux
+
+**Jeu de données : 2 579 images — 9 classes**
+
+Répartition stratifiée : 70 % entraînement, 15 % validation et 15 % test.
+
+| Ensemble | Nombre d'images |
+|---|---:|
+| Entraînement | 1 805 |
+| Validation | 387 |
+| Test | 387 |
+| **Total** | **2 579** |
+
+### Performances du modèle
+
+| Métrique | Résultat |
+|---|---:|
+| Accuracy | **95,09 %** |
+| F1-score macro | **0,923** |
+| Recall de `leaf_spots` | 0,636 |
+
+### Fiabilité du pipeline complet
+
+Le pipeline complet a été évalué sur les mêmes 387 images de test.
+
+| Résultat | Images | Pourcentage |
+|---|---:|---:|
+| Acceptées et classifiées | 318 | 82,2 % |
+| Rejetées pour qualité insuffisante | 34 | 8,8 % |
+| Rejetées comme hors sujet | 35 | 9,0 % |
+
+La précision obtenue sur les 318 images acceptées est de **98,1 % (312/318)**.
+
+Le système fournit donc une réponse sur 82,2 % des images, avec une précision de 98,1 % sur les réponses produites. Cette mesure est distincte de l'accuracy de 95,09 % calculée sur le jeu de test du classifieur.
+
+## 🖼️ Visualisation des résultats
+
+### Matrice de confusion
 
 ![Matrice de confusion](reports/confusion_matrix.png)
 
-## Fonctionnement
+### Analyse d'une image et résultat de prédiction
 
+<!-- Ajouter ici une capture réelle de l'application de démonstration -->
+
+![Résultat de prédiction](docs/screenshots/prediction.png)
+
+### Interprétabilité avec Grad-CAM
+
+<!-- Ajouter ici une capture réelle de la visualisation Grad-CAM -->
+
+![Analyse Grad-CAM](docs/screenshots/gradcam.png)
+
+### Analyse par lot
+
+<!-- Ajouter ici une capture réelle de l'analyse de plusieurs images -->
+
+![Analyse par lot](docs/screenshots/batch-analysis.png)
+
+---
+
+## ⚙️ Architecture du pipeline d'inférence
+
+```text
+             Image en entrée
+                    |
+                    v
+          Contrôle de qualité
+           Flou / Luminosité
+                    |
+             +------+------+
+             |             |
+           Rejet         Acceptée
+                           |
+                           v
+                 Classification ResNet18
+                  Probabilités calibrées
+                           |
+                           v
+                  Détection hors sujet
+                   Mahalanobis + MSP
+                           |
+                  +--------+--------+
+                  |                 |
+                Rejet            Acceptée
+                  |                 |
+                  v                 v
+             ood_rejected        Résultat
 ```
-image ──► contrôle de qualité ──► classification (probas calibrées) ──► détection hors-sujet ──► résultat
-          flou / luminosité        ResNet18 + temperature scaling        Mahalanobis (PCA) + MSP
-              │ rejet                                                          │ rejet
-              ▼                                                                ▼
-        quality_rejected                                                  ood_rejected
-```
 
-- **Modèle** : ResNet18 pré-entraîné ImageNet, entraîné en deux phases (warm-up avec backbone gelé, puis fine-tuning), loss pondérée par classe, Dropout 0,3, weight decay, early stopping.
-- **Qualité d'image** : netteté (variance du Laplacien après égalisation d'histogramme) et luminosité moyenne, seuils calibrés sur le train set.
-- **Hors-sujet** : distance de Mahalanobis aux centroïdes de classes dans un espace de features réduit par PCA, combinée à la confiance softmax maximale. Une image est rejetée si l'un des deux signaux est suspect.
-- **Calibration** : temperature scaling appris sur la validation. Il ne change jamais la classe prédite.
-- **Interprétabilité** : Grad-CAM, avec analyse comparative des cas d'erreur.
+### 1. Classification — ResNet18
 
-Le point d'entrée unique est `src/inference/pipeline.py` :
+- Modèle pré-entraîné sur ImageNet.
+- Transfer Learning en deux phases : warm-up du classifieur puis fine-tuning.
+- Loss pondérée par classe.
+- Dropout de 0,3 et weight decay.
+- Early stopping.
+
+### 2. Contrôle de qualité des images
+
+Évaluation de la netteté et de la luminosité moyenne.
+
+La netteté est mesurée par la variance du Laplacien après égalisation de l'histogramme. Les seuils sont calibrés sur le jeu d'entraînement.
+
+### 3. Détection des images hors sujet (OOD)
+
+Combinaison de deux signaux :
+
+- Distance de Mahalanobis aux centroïdes de classes dans un espace de caractéristiques réduit par PCA.
+- Maximum de probabilité Softmax (MSP).
+
+Une image est rejetée si au moins l'un des deux signaux indique un comportement suspect.
+
+### 4. Calibration de la confiance
+
+Utilisation du Temperature Scaling appris sur le jeu de validation.
+
+Cette opération ajuste les probabilités prédites sans modifier la classe sélectionnée.
+
+### 5. Interprétabilité — Grad-CAM
+
+Grad-CAM permet de visualiser les régions de l'image qui contribuent à la décision du modèle et d'analyser certains cas de mauvaise classification.
+
+---
+
+## 💻 Utilisation du pipeline
+
+Le point d'entrée unique est :
+
+`src/inference/pipeline.py`
+
+Exemple :
 
 ```python
 import sys
+
 sys.path.insert(0, "src")
+
 from PIL import Image
 from inference.pipeline import DattierPipeline
 
 pipe = DattierPipeline("models")
+
 result = pipe.predict(Image.open("photo.jpg"))
-print(result.status, result.predicted_class, result.confidence)
-# status : "ok" | "quality_rejected" | "ood_rejected"
+
+print(result.status)
+print(result.predicted_class)
+print(result.confidence)
 ```
 
-## Installation
+Les statuts possibles sont :
 
-Python 3.11 recommandé.
+- `ok`
+- `quality_rejected`
+- `ood_rejected`
+
+## 🚀 Installation
+
+Python 3.11 est recommandé.
 
 ```bash
 python -m venv venv
-venv\Scripts\activate          # Windows
-source venv/bin/activate       # Linux / macOS
+
+# Windows
+venv\Scripts\activate
+
+# Linux / macOS
+source venv/bin/activate
+
 pip install -r requirements.txt
 ```
 
-## Modèle
+## 🧠 Entraînement et évaluation
 
-Les poids entraînés et les images ne sont **pas publiés** : le modèle se reproduit avec `src/training/train.py` sur ses propres données (voir « Données »). L'application Streamlit et `src/inference/pipeline.py` nécessitent un modèle entraîné dans `models/`.
-
-`python scripts/export_bundle.py --version X.Y.Z` assemble un bundle (poids, références OOD, seuils de qualité, température et `manifest.json`) pour un usage entre projets. Le manifest décrit la version, le commit du code, la **liste des classes dans l'ordre des sorties du modèle**, le prétraitement attendu, les métriques et les empreintes SHA-256 de chaque fichier. Tout projet qui consomme le modèle doit lire l'ordre des classes dans ce fichier, jamais le recopier.
-
-> `quality_thresholds.pkl` est un fichier pickle : n'ouvre que des bundles dont les empreintes SHA-256 correspondent au manifest.
-
-## Utilisation
-
-Depuis la racine du projet.
+Depuis la racine du projet :
 
 ```bash
-python src/training/train.py          # entraînement (nécessite les données, voir ci-dessous)
-python src/training/evaluate.py       # évaluation sur le test set
-streamlit run app/streamlit_app.py    # application de démonstration
+python src/training/train.py
+python src/training/evaluate.py
+streamlit run app/streamlit_app.py
 ```
 
-Scripts de mesure du pipeline : `scripts/measure_pipeline.py`, `scripts/diagnose_quality.py`, `scripts/check_test_integrity.py`, `scripts/restore_test_images.py`. Ils s'appuient sur `data/splits/` et sur le plan de split : ils documentent la démarche de mesure, mais ne tournent qu'avec les données.
+L'entraînement et l'application de démonstration nécessitent les données et un modèle entraîné.
 
-## Données
+## 📦 Export du modèle
 
-Les images ne sont **pas distribuées** avec ce dépôt (`data/` est ignoré par git). Pour reproduire l'entraînement, la structure attendue est :
+Les poids entraînés et les données ne sont pas distribués dans ce dépôt.
 
+Pour exporter un bundle versionné :
+
+```bash
+python scripts/export_bundle.py --version X.Y.Z
 ```
+
+Le bundle contient notamment :
+
+- Les poids du modèle.
+- La référence de détection OOD.
+- Les seuils de qualité.
+- La température de calibration.
+- Le fichier `manifest.json`.
+
+Le manifeste décrit la version, le commit du code, l'ordre des classes, le prétraitement attendu, les métriques et les empreintes SHA-256 des fichiers.
+
+**Important :** les projets qui consomment ce modèle doivent lire l'ordre des classes directement depuis le manifeste et ne pas le recopier manuellement.
+
+Le fichier `quality_thresholds.pkl` utilise le format pickle. Il ne faut charger que des bundles dont les empreintes SHA-256 ont été vérifiées à partir du manifeste.
+
+## 📁 Données
+
+Les images ne sont pas distribuées avec le dépôt (`data/` est ignoré par Git).
+
+Structure attendue :
+
+```text
 data/splits/
-├── train/<classe>/*.png
-├── val/<classe>/*.png
-└── test/<classe>/*.png
+├── train/
+│   └── <classe>/
+├── val/
+│   └── <classe>/
+└── test/
+    └── <classe>/
 ```
 
-avec 9 dossiers de classes : `black_scorch`, `fusarium_wilt_bayoud`, `healthy`, `leaf_spots`, `magnesium_deficiency`, `manganese_deficiency`, `parlatoria_blanca`, `potassium_deficiency`, `rachis_blight`.
+Les neuf classes sont :
 
-Le pipeline de préparation (déduplication par hash perceptuel et Union-Find avec révision manuelle des cas ambigus, standardisation des noms, split stratifié avec `random_state=42`) est décrit dans `notebooks/00_data_preparation/`. Les notebooks sont versionnés sans leurs sorties.
+1. `black_scorch`
+2. `fusarium_wilt_bayoud`
+3. `healthy`
+4. `leaf_spots`
+5. `magnesium_deficiency`
+6. `manganese_deficiency`
+7. `parlatoria_blanca`
+8. `potassium_deficiency`
+9. `rachis_blight`
 
-## Structure
+La préparation des données comprend la déduplication par hash perceptuel, l'utilisation d'Union-Find, la révision manuelle des cas ambigus et un split stratifié avec `random_state=42`.
 
-```
+Cette démarche est documentée dans `notebooks/00_data_preparation/`.
+
+## 🗂️ Structure du projet
+
+```text
 ├── src/
-│   ├── data/            dataset PyTorch, prétraitement et augmentation
-│   ├── models/          ResNet18 adapté (Dropout, gel du backbone)
-│   ├── training/        train.py, evaluate.py
-│   ├── inference/       pipeline.py (point d'entrée unique)
-│   └── utils/           Grad-CAM, qualité d'image, détection hors-sujet, calibration
-├── app/                 application Streamlit de démonstration
-├── scripts/             export du bundle, mesures et diagnostics
-├── notebooks/           préparation des données, EDA, tests de chaque brique
-├── reports/             figures des résultats
+│   ├── data/
+│   ├── models/
+│   ├── training/
+│   ├── inference/
+│   └── utils/
+├── app/
+│   └── streamlit_app.py
+├── scripts/
+├── notebooks/
+├── reports/
+├── docs/
+│   └── screenshots/
 └── requirements.txt
 ```
 
-## Limites connues
+## ⚠️ Limites connues
 
-- **`leaf_spots`** (69 images d'entraînement) a un recall de 0,636. L'analyse Grad-CAM montre deux mécanismes d'erreur : absence de marqueur visuel net sur l'image, et ambiguïté chromatique entre classes proches (par exemple `fusarium_wilt_bayoud` et `potassium_deficiency`).
-- **Rejet inégal selon les classes** : le taux de rejet cumulé du pipeline va de 6 % (`rachis_blight`) à 38 % (`black_scorch`, effectif de 16 images). Un seuil unique ne tient pas compte de l'hétérogénéité des sources d'images. Les critères de zones sombres et surexposées ont été désactivés, car ils pénalisaient les symptômes eux-mêmes.
-- **Le filtre hors-sujet réduit le risque sans le supprimer** : environ 10,6 % des vraies images sont rejetées à tort, et sa capacité de détection n'a été vérifiée que sur 6 images hors-sujet, ce qui est trop peu pour une mesure statistique.
-- **Calibration** : le modèle était déjà bien calibré (ECE 0,0225) ; le temperature scaling (T = 1,084) n'apporte pas de gain mesurable.
-- **Non traité** : cadrage et zoom inadaptés, décalage entre les photos du dataset et celles du terrain, images à plusieurs objets, robustesse aux perturbations mineures, distinction entre un vrai symptôme et un artefact visuel.
-- **Qualité hétérogène du dataset** : résolutions et modes colorimétriques différents selon les classes (par exemple `healthy` en 200×200).
+- La classe `leaf_spots` présente un recall de 0,636, avec 69 images d'entraînement.
+- Les taux de rejet varient selon les classes : de 6 % pour `rachis_blight` à 38 % pour `black_scorch` (16 images).
+- Environ 10,6 % des vraies images sont rejetées à tort par le filtre hors sujet.
+- La détection hors sujet n'a été vérifiée que sur six images hors sujet, un effectif insuffisant pour une évaluation statistique robuste.
+- Le modèle était déjà bien calibré (ECE 0,0225). Le Temperature Scaling (T = 1,084) n'apporte pas de gain mesurable.
+- Le système ne traite pas encore les problèmes de cadrage, de zoom, d'images contenant plusieurs objets et de décalage entre les images du dataset et les photographies de terrain.
+- La qualité du dataset est hétérogène, notamment concernant les résolutions et les modes colorimétriques.
 
-Ce modèle est un outil d'aide au diagnostic : ses sorties ne remplacent pas l'avis d'un expert.
+## 🔬 Perspectives
+
+Les prochaines améliorations pourront porter sur :
+
+- L'enrichissement des données provenant du terrain.
+- L'amélioration de la reconnaissance des classes difficiles.
+- La robustesse aux variations de cadrage et d'éclairage.
+- L'amélioration de la détection hors sujet.
+- L'intégration du modèle dans les plateformes applicatives des phases suivantes.
+
+## 👨‍💻 Contexte du projet
+
+Projet réalisé dans le cadre d'un stage, consacré à l'intelligence artificielle appliquée au diagnostic des maladies et carences du palmier dattier.
+
+**Ce système constitue un outil d'aide au diagnostic. Ses prédictions ne remplacent pas l'expertise d'un spécialiste agricole.**
